@@ -4214,7 +4214,6 @@ const LETTERS = 'ABCD';
 
 function start(quiz, engine, fixtures, art) {
   const P = window.CGJJPremium;
-  const query = new URLSearchParams(location.search);
   const layout = document.getElementById('layout');
   const app = document.getElementById('app');
   const mast = document.getElementById('mast');
@@ -4222,11 +4221,8 @@ function start(quiz, engine, fixtures, art) {
   const confirmRestart = document.getElementById('restart');
   const ui = quiz['x-uiCopy'];
   const count = quiz.questions.length;
-  const development = query.get('dev') === '1';
-  const initialUnlock = query.get(quiz.tiers.unlock.param) === '1';
-  const requested = query.get('view');
-  const caseKey = query.get('case') || 'yy';
-  const fixture = Object.hasOwn(fixtures, caseKey) ? fixtures[caseKey] : fixtures.yy;
+  const development = false;
+  const initialUnlock = false;
   const coverCities = ['YY', 'HHHT', 'HEB'].map(id => quiz.results.find(row => row.id === id))
     .filter(Boolean).map(row => ({ id: row.id, name: row.name, keyword: row.content.keywords[0] }));
   let state = restore();
@@ -4242,12 +4238,6 @@ function start(quiz, engine, fixtures, art) {
   let reelIndex = 0;
   let reelPaused = P.reducedMotion();
   let reelTimer;
-  const reelParam = query.get('reel');
-  if (reelParam) {
-    const byId = coverCities.findIndex(city => city.id.toLowerCase() === reelParam.toLowerCase());
-    const byIndex = Number(reelParam);
-    reelIndex = byId >= 0 ? byId : Number.isInteger(byIndex) && byIndex >= 0 ? byIndex % coverCities.length : 0;
-  }
 
   const fresh = () => ({ index: 0, answers: Array(count).fill(-1), done: false, editing: false });
   function restore() {
@@ -4654,40 +4644,12 @@ function start(quiz, engine, fixtures, art) {
 
   mast.innerHTML = `<span class="mast-brand"><i aria-hidden="true"></i>${esc(quiz.meta.series)}</span><span class="mast-issue">门牌</span>`;
   confirmRestart.setAttribute('aria-labelledby', 'restart-title');
-  if (['result', 'reveal', 'card', 'question', 'chapter'].includes(requested)) {
-    synthetic = true;
-    state = fresh();
-    if (requested === 'question') {
-      const n = Number(query.get('q'));
-      const a = Number(query.get('a'));
-      state.index = Math.max(0, Math.min(Number.isInteger(n) ? n : 0, count - 1));
-      if (query.has('a') && Number.isInteger(a) && a >= 0 && a < quiz.questions[state.index].options.length) state.answers[state.index] = a;
-      showQuestion();
-    } else if (requested === 'chapter') {
-      const chapter = quiz.chapters.find(row => row.id === query.get('chapter')) ?? quiz.chapters[1];
-      state.index = quiz.questions.findIndex(row => row.chapter === chapter.id);
-      state.answers.fill(0, 0, state.index);
-      showChapter(false);
-    } else {
-      state.answers = [...fixture.answers];
-      state.done = true;
-      result = engine.evaluate(state.answers);
-      if (requested === 'reveal') {
-        const frame = Number(query.get('t'));
-        startRite(query.has('t') && Number.isFinite(frame) ? Math.max(0, frame) : null);
-      } else if (requested === 'card') showCard();
-      else showResult();
-    }
-  } else {
-    showCover(false);
-  }
-
-  if (synthetic) window.checkpoint = { evaluate: engine.evaluate, getState: () => structuredClone(state) };
+  showCover(false);
 }
 
 return { start };
 })();
-appModule4.start(quiz, engine, {"hhht":{"fixture":"canonical-HHHT","answers":[0,1,1,2,2,2,1,0,0,2,1,1,2,1,0,1,2,2,1,1,0,2,2,3,0,2,2,2,2,0,2,1,1,0,0,3,0,0,1,2,3,2],"resultIds":["HHHT"],"kind":"single"},"hrb":{"fixture":"canonical-HEB","answers":[1,1,2,2,1,0,0,1,0,1,3,1,1,3,1,2,0,1,1,1,1,2,1,0,0,0,2,1,1,0,1,2,1,1,1,2,0,1,2,1,2,1],"resultIds":["HEB"],"kind":"single"},"yy":{"fixture":"canonical-YY","answers":[2,0,1,0,1,2,3,0,0,0,1,2,2,1,0,2,1,1,0,0,0,1,2,1,0,0,1,2,0,0,1,1,2,2,1,3,2,0,0,2,2,2],"resultIds":["YY"],"kind":"single"},"tie":{"fixture":"B-492","answers":[1,1,1,2,2,0,3,0,0,2,1,2,2,3,2,3,2,1,1,1,1,1,3,2,2,2,1,0,3,0,1,2,1,0,1,3,2,0,2,0,3,1],"resultIds":["YY","LZ"],"kind":"tie"},"portrait":{"fixture":"B-6","answers":[0,0,1,1,3,0,2,1,1,1,2,0,1,1,1,0,0,1,2,1,1,3,0,0,0,0,2,0,1,0,0,3,3,1,0,1,1,1,2,1,0,1],"resultIds":[],"kind":"portrait"},"clue":{"fixture":"B-133","answers":[1,2,3,3,3,2,0,0,3,2,2,3,3,1,1,1,2,3,3,2,1,1,3,3,0,3,1,2,2,3,1,1,0,3,2,3,3,2,2,0,3,3],"resultIds":[],"kind":"clue"}}, {"BJ":{"page":"art/BJ-page.webp","card":"art/BJ-card.webp"},"TJ":{"page":"art/TJ-page.webp","card":"art/TJ-card.webp"},"DT":{"page":"art/DT-page.webp","card":"art/DT-card.webp"},"CDE":{"page":"art/CDE-page.webp","card":"art/CDE-card.webp"},"BT":{"page":"art/BT-page.webp","card":"art/BT-card.webp"},"YC":{"page":"art/YC-page.webp","card":"art/YC-card.webp"},"SY":{"page":"art/SY-page.webp","card":"art/SY-card.webp"},"DL":{"page":"art/DL-page.webp","card":"art/DL-card.webp"},"CC":{"page":"art/CC-page.webp","card":"art/CC-card.webp"},"YJ":{"page":"art/YJ-page.webp","card":"art/YJ-card.webp"},"DD":{"page":"art/DD-page.webp","card":"art/DD-card.webp"},"SH":{"page":"art/SH-page.webp","card":"art/SH-card.webp"},"SUZ":{"page":"art/SUZ-page.webp","card":"art/SUZ-card.webp"},"JN":{"page":"art/JN-page.webp","card":"art/JN-card.webp"},"XZ":{"page":"art/XZ-page.webp","card":"art/XZ-card.webp"},"WH":{"page":"art/WH-page.webp","card":"art/WH-card.webp"},"HS":{"page":"art/HS-page.webp","card":"art/HS-card.webp"},"AQ":{"page":"art/AQ-page.webp","card":"art/AQ-card.webp"},"GZH":{"page":"art/GZH-page.webp","card":"art/GZH-card.webp"},"PT":{"page":"art/PT-page.webp","card":"art/PT-card.webp"},"QZ":{"page":"art/QZ-page.webp","card":"art/QZ-card.webp"},"ZZ":{"page":"art/ZZ-page.webp","card":"art/ZZ-card.webp"},"KF":{"page":"art/KF-page.webp","card":"art/KF-card.webp"},"XY":{"page":"art/XY-page.webp","card":"art/XY-card.webp"},"ZJJ":{"page":"art/ZJJ-page.webp","card":"art/ZJJ-card.webp"},"WHN":{"page":"art/WHN-page.webp","card":"art/WHN-card.webp"},"GZ":{"page":"art/GZ-page.webp","card":"art/GZ-card.webp"},"SZN":{"page":"art/SZN-page.webp","card":"art/SZN-card.webp"},"ST":{"page":"art/ST-page.webp","card":"art/ST-card.webp"},"CZ":{"page":"art/CZ-page.webp","card":"art/CZ-card.webp"},"HK":{"page":"art/HK-page.webp","card":"art/HK-card.webp"},"NN":{"page":"art/NN-page.webp","card":"art/NN-card.webp"},"CDU":{"page":"art/CDU-page.webp","card":"art/CDU-card.webp"},"CQ":{"page":"art/CQ-page.webp","card":"art/CQ-card.webp"},"LSH":{"page":"art/LSH-page.webp","card":"art/LSH-card.webp"},"ZY":{"page":"art/ZY-page.webp","card":"art/ZY-card.webp"},"LJ":{"page":"art/LJ-page.webp","card":"art/LJ-card.webp"},"TC":{"page":"art/TC-page.webp","card":"art/TC-card.webp"},"LS":{"page":"art/LS-page.webp","card":"art/LS-card.webp"},"XA":{"page":"art/XA-page.webp","card":"art/XA-card.webp"},"LZ":{"page":"art/LZ-page.webp","card":"art/LZ-card.webp"},"TS":{"page":"art/TS-page.webp","card":"art/TS-card.webp"},"YCH":{"page":"art/YCH-page.webp","card":"art/YCH-card.webp"},"XN":{"page":"art/XN-page.webp","card":"art/XN-card.webp"},"YN":{"page":"art/YN-page.webp","card":"art/YN-card.webp"},"HHHT":{"page":"art/HHHT-page.webp","card":"art/HHHT-card.webp"},"HEB":{"page":"art/HEB-page.webp","card":"art/HEB-card.webp"},"YY":{"page":"art/YY-page.webp","card":"art/YY-card.webp"}});
+appModule4.start(quiz, engine, {}, {"BJ":{"page":"art/BJ-page.webp","card":"art/BJ-card.webp"},"TJ":{"page":"art/TJ-page.webp","card":"art/TJ-card.webp"},"DT":{"page":"art/DT-page.webp","card":"art/DT-card.webp"},"CDE":{"page":"art/CDE-page.webp","card":"art/CDE-card.webp"},"BT":{"page":"art/BT-page.webp","card":"art/BT-card.webp"},"YC":{"page":"art/YC-page.webp","card":"art/YC-card.webp"},"SY":{"page":"art/SY-page.webp","card":"art/SY-card.webp"},"DL":{"page":"art/DL-page.webp","card":"art/DL-card.webp"},"CC":{"page":"art/CC-page.webp","card":"art/CC-card.webp"},"YJ":{"page":"art/YJ-page.webp","card":"art/YJ-card.webp"},"DD":{"page":"art/DD-page.webp","card":"art/DD-card.webp"},"SH":{"page":"art/SH-page.webp","card":"art/SH-card.webp"},"SUZ":{"page":"art/SUZ-page.webp","card":"art/SUZ-card.webp"},"JN":{"page":"art/JN-page.webp","card":"art/JN-card.webp"},"XZ":{"page":"art/XZ-page.webp","card":"art/XZ-card.webp"},"WH":{"page":"art/WH-page.webp","card":"art/WH-card.webp"},"HS":{"page":"art/HS-page.webp","card":"art/HS-card.webp"},"AQ":{"page":"art/AQ-page.webp","card":"art/AQ-card.webp"},"GZH":{"page":"art/GZH-page.webp","card":"art/GZH-card.webp"},"PT":{"page":"art/PT-page.webp","card":"art/PT-card.webp"},"QZ":{"page":"art/QZ-page.webp","card":"art/QZ-card.webp"},"ZZ":{"page":"art/ZZ-page.webp","card":"art/ZZ-card.webp"},"KF":{"page":"art/KF-page.webp","card":"art/KF-card.webp"},"XY":{"page":"art/XY-page.webp","card":"art/XY-card.webp"},"ZJJ":{"page":"art/ZJJ-page.webp","card":"art/ZJJ-card.webp"},"WHN":{"page":"art/WHN-page.webp","card":"art/WHN-card.webp"},"GZ":{"page":"art/GZ-page.webp","card":"art/GZ-card.webp"},"SZN":{"page":"art/SZN-page.webp","card":"art/SZN-card.webp"},"ST":{"page":"art/ST-page.webp","card":"art/ST-card.webp"},"CZ":{"page":"art/CZ-page.webp","card":"art/CZ-card.webp"},"HK":{"page":"art/HK-page.webp","card":"art/HK-card.webp"},"NN":{"page":"art/NN-page.webp","card":"art/NN-card.webp"},"CDU":{"page":"art/CDU-page.webp","card":"art/CDU-card.webp"},"CQ":{"page":"art/CQ-page.webp","card":"art/CQ-card.webp"},"LSH":{"page":"art/LSH-page.webp","card":"art/LSH-card.webp"},"ZY":{"page":"art/ZY-page.webp","card":"art/ZY-card.webp"},"LJ":{"page":"art/LJ-page.webp","card":"art/LJ-card.webp"},"TC":{"page":"art/TC-page.webp","card":"art/TC-card.webp"},"LS":{"page":"art/LS-page.webp","card":"art/LS-card.webp"},"XA":{"page":"art/XA-page.webp","card":"art/XA-card.webp"},"LZ":{"page":"art/LZ-page.webp","card":"art/LZ-card.webp"},"TS":{"page":"art/TS-page.webp","card":"art/TS-card.webp"},"YCH":{"page":"art/YCH-page.webp","card":"art/YCH-card.webp"},"XN":{"page":"art/XN-page.webp","card":"art/XN-card.webp"},"YN":{"page":"art/YN-page.webp","card":"art/YN-card.webp"},"HHHT":{"page":"art/HHHT-page.webp","card":"art/HHHT-card.webp"},"HEB":{"page":"art/HEB-page.webp","card":"art/HEB-card.webp"},"YY":{"page":"art/YY-page.webp","card":"art/YY-card.webp"}});
 }
 </script>
 </body>
