@@ -1368,6 +1368,26 @@ dialog::backdrop { background: #46352a66; }
 }
 
 </style>
+<style id="cg-wide-20261215">/* 横屏兼容 2026-12-15：仅 min-width:900px，手机端不变 */
+@media (min-width:900px){
+ .layout{max-width:1020px}
+ .cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:center}
+ .cover-head,.cover-deck,.cover-action{grid-column:1}
+ .cover-window{grid-column:2;grid-row:1/span 3}
+ .cover-frame{grid-column:1/-1}
+ .question h1{max-width:34em}
+ ol.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ ol.answers li{display:flex}
+ ol.answers .cg-slip{flex:1;height:100%;margin:0}
+ .result{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:28px;align-items:start}
+ .result .poster{grid-area:1/1}
+ .result #details{grid-area:1/2;margin-top:0}
+ .result .result-action{grid-column:1/-1;grid-row:2}
+ .result .result-footer{grid-column:1/-1;grid-row:3}
+ .result>.actions{grid-column:1/-1;grid-row:4}
+ .card-sheet{max-width:520px}
+}
+</style>
 </head>
 <body class="cg-paper">
 <div class="layout" id="layout">
